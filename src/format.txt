@@ -1,0 +1,37 @@
+TEAM craft play file: バスケットボール
+
+Write ONE JSON object and nothing else. It opens in TEAM craft with Open a play, at the top of the page (a .json or .txt file, or pasted text).
+
+A play:
+{"kind":"filmroom-play","sport":"basketball","title":"up to 60 characters","desc":"one line, up to 100 characters","text":"optional longer words, plain text; a player's id in double square brackets, like [[1]], becomes a tag the reader can tap","board":{...}}
+
+A playbook, which is several plays in one file (up to 60):
+{"kind":"filmroom-playbook","sport":"basketball","name":"up to 40 characters","plays":[{"title":"...","desc":"...","text":"...","board":{...}}]}
+
+The board is the field seen from straight above:
+- "a", "b": the name of a line-up for team a and for team b, spelled exactly as listed below (a name that is not listed leaves that team off). Or leave them out and list every player yourself.
+- "players": [{"id","label","team","x","y","name","job"}]. With a line-up, list only the players who start somewhere other than their line-up spot ({"id","x","y"}) and any extra people. "id" is short and unique. "label" is up to 4 characters, drawn on the dot. "team" is "a", "b" or "ref" (an official). "name" (up to 28 characters) and "job" (up to 90) are optional and are shown when the dot is tapped. "remove": [ids] takes line-up players off.
+- "ball": {"holder": id} or {"x","y"}.
+- "steps": 1 to 20, played in order. Each is {"caption": up to 140 characters, "dur": seconds, 0.8 to 6, "moves":[{"id","path":[[x,y]],"kind","delay","end"}], "ball":{"to": id,"at": 0 to 0.9}}.
+  A move takes one player from where they stand through 1 to 6 points; each point is a place on the field (the same x and y as the players), not a distance. They stay where they arrive for the next step. "kind" says how the line is drawn and is one of route, run, block, drop, motion, dribble, screen, rush, cut: route, cut and run are plain arrows (run is heavier), rush is a heavy arrow, drop and motion are dashed, dribble is a zigzag, block and screen end in a bar. Use only the ones that fit the sport; any other word is drawn as route. "delay" and "end" are optional fractions of the step, from 0 to 1 (not seconds), for when the move starts and finishes. A step's "ball" passes the ball to a player, or to a spot with {"x","y","at"}; "at" is the fraction of the step at which it leaves. A pass or a shot is the step's "ball", never a move.
+- "zones": [{"shape":"rect" or "ellipse","x","y","w","h","label": up to 22 characters,"team":"a" or "b","step","until"}]. Shaded areas; x and y are the centre.
+- "notes": [{"x","y","text": up to 24 characters,"step","until"}]. Labels on the field. "step" and "until" are optional and count steps from 1.
+- "focus": up to 4 ids to ring.
+
+Coordinates (feet): Half court in feet. x runs from the offense's left sideline (-25) to the right (25). y is feet from the baseline (0) out to half court (47); the hoop is at (0, 5.25) and the offense (team a, ids 1-5) attacks toward y 0, drawn at the top. Free-throw line y 19; the lane, the three-point line and the arc under the hoop are drawn for the level of play (pro: lane x -8 to 8, three-point line 22 ft in the corners and a 23.75 ft arc). Defenders are X1-X5 (team b). To shoot, send the ball to {"x":0,"y":5.25}. For a press, a backcourt count or anything that needs both ends, set "full": true: y then runs on to the far baseline at 94, with the far hoop at (0, 88.75), and the offense starts near the bottom of the screen.
+Team a line-ups:
+- five_out: 1(0,30) 2(17,21) 3(-17,21) 4(-22,3) 5(22,3)
+- four_out_one_in: 1(0,30) 2(17,21) 3(-17,21) 4(-22,3) 5(5,8)
+- horns: 1(0,31) 2(22,3) 3(-22,3) 4(-8,19) 5(8,19)
+- one_four_high: 1(0,32) 2(18,19) 3(-18,19) 4(-8,19) 5(8,19)
+Team b line-ups:
+- man: X1 to X5, each set between their player and the hoop
+- zone_23: X1(-6,21) X2(6,21) X3(-14,8) X4(14,8) X5(0,6)
+- zone_32: X1(0,26) X2(-13,18) X3(13,18) X4(-7,8) X5(7,8)
+
+"level" (optional, beside "sport") is one of "Youth", "High school", "College", "Pro" and picks the field markings. "v" in the example is the format's version and can be left out.
+
+When the file is opened, a player off the field is brought back on and a move for a player who is not there is dropped. Open a play says what it changed, and what is wrong if the text cannot be read.
+
+An example, a real play:
+{"kind":"filmroom-play","v":1,"sport":"basketball","level":"Pro","title":"ハイ・ピック＆ロール","desc":"トップでのスクリーン1枚から：ロール、ポップ、プルアップ。","text":"","board":{"title":"ハイ・ピック＆ロール：ロール","players":[{"id":"1","label":"1","team":"a","x":0,"y":32},{"id":"2","label":"2","team":"a","x":23,"y":3},{"id":"3","label":"3","team":"a","x":-23,"y":3},{"id":"4","label":"4","team":"a","x":-19,"y":21},{"id":"5","label":"5","team":"a","x":8,"y":19},{"id":"X1","label":"X1","team":"b","x":0,"y":28.5},{"id":"X2","label":"X2","team":"b","x":18.4,"y":3.45},{"id":"X3","label":"X3","team":"b","x":-18.4,"y":3.45},{"id":"X4","label":"X4","team":"b","x":-15.2,"y":17.85},{"id":"X5","label":"X5","team":"b","x":6.4,"y":16.25}],"ball":{"holder":"1"},"steps":[{"caption":"5が上がり、キーのトップでX1にスクリーン。","dur":1.8,"moves":[{"id":"5","path":[[6,24],[2.8,29.3]],"kind":"screen"},{"id":"X5","path":[[5,23.5]],"kind":"drop","delay":0.2}]},{"caption":"1がコーナーを回る。X5が止めに出て、5がリングへロール。","dur":2.2,"moves":[{"id":"1","path":[[5,32.5],[9,27]],"kind":"dribble"},{"id":"X1","path":[[2,32.5],[5.5,30.8]],"kind":"drop","delay":0.2},{"id":"X5","path":[[8,23.5]],"kind":"drop"},{"id":"5","path":[[3,20],[2,13]],"kind":"run","delay":0.3},{"id":"X3","path":[[-9,6]],"kind":"drop","delay":0.4},{"id":"X4","path":[[-12,15]],"kind":"drop","delay":0.4}]},{"caption":"X5が出てきたので、1はロールする5へバウンズパス。X3がコーナーからヘルプに出る。","dur":1.6,"moves":[{"id":"5","path":[[1.5,9.5]],"kind":"run"},{"id":"X3","path":[[-4,7.5]],"kind":"drop"},{"id":"X5","path":[[5,16]],"kind":"drop","delay":0.2}],"ball":{"to":"5","at":0.2}},{"caption":"5がリングで決める。X3は一歩遅れた。","dur":1.4,"moves":[{"id":"5","path":[[0.5,7]],"kind":"run"},{"id":"X3","path":[[-2.5,6.5]],"kind":"drop"}],"ball":{"x":0,"y":5.25,"at":0.5}}],"zones":[],"notes":[],"focus":["5","X5"]}}
